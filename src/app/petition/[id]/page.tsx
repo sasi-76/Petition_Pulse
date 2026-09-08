@@ -129,10 +129,23 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
     showToast(`Signed as ${userName}! Thank you.`);
   };
 
-  const handleShare = () => {
-    const parliamentUrl = `https://petition.parliament.uk/petitions/${petitionId}`;
-    navigator.clipboard.writeText(parliamentUrl);
-    showToast('Official UK Parliament petition link copied to clipboard!');
+  const handleShare = async () => {
+    if (!petition) return;
+    const url = petition.source_url || `https://petition.parliament.uk/petitions/${petitionId}`;
+    const shareData = { title: petition.title, text: petition.description || petition.title, url };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        showToast('Petition shared.');
+      } else {
+        await navigator.clipboard.writeText(url);
+        showToast('Official UK Parliament petition link copied to clipboard!');
+      }
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      showToast('Unable to share this petition. Please copy the official link instead.');
+    }
   };
 
   if (loading) {

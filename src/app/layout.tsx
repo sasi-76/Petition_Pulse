@@ -8,8 +8,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "PetitionPulse Dashboard",
-  description: "Monitor real-time civic engagement, sign critical petitions, and amplify movements that matter.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://petitionpulse.app"),
+  title: { default: "PetitionPulse", template: "%s | PetitionPulse" },
+  description: "Monitor civic engagement, save petitions, and amplify causes that matter.",
+  openGraph: {
+    title: "PetitionPulse",
+    description: "Discover and follow UK Parliament petitions.",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
@@ -22,12 +30,6 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} light h-full antialiased`}
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        />
-      </head>
       <body className={`${inter.className} bg-background text-on-background antialiased min-h-screen flex flex-col`}>
         {children}
       </body>

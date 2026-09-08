@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
+import Image from 'next/image';
 import PetitionTile from '@/components/PetitionTile';
 import ShaderCanvas from '@/components/ShaderCanvas';
 import { supabase } from '@/lib/supabase';
@@ -35,9 +36,11 @@ function UserAvatar({ user }: { user: User }) {
 
   if (avatarUrl && !error) {
     return (
-      <img
+      <Image
         src={avatarUrl}
         alt=""
+        width={28}
+        height={28}
         referrerPolicy="no-referrer"
         onError={() => setError(true)}
         className="w-7 h-7 rounded-full object-cover border border-slate-300 shrink-0"
