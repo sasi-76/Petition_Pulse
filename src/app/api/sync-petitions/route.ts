@@ -63,7 +63,7 @@ export async function GET() {
   let petitions: ParliamentPetition[];
   try {
     petitions = await fetchParliamentPetitions(2);
-  } catch (err) {
+  } catch {
     return NextResponse.json({ error: 'Failed to fetch from Parliament API' }, { status: 502 });
   }
 
@@ -164,7 +164,7 @@ export async function GET() {
 
   // Try to patch extended columns that may or may not exist.
   // Each column is attempted in isolation — a failure is silently skipped.
-  const extendedFields: Array<{ col: string; val: (r: typeof petitionRows[0]) => any }> = [
+  const extendedFields: Array<{ col: string; val: (r: typeof petitionRows[0]) => string | number | null }> = [
     { col: 'description',        val: (r) => r.description },
     { col: 'latest_signatures',  val: (r) => r.latest_signatures },
     { col: 'growth_rate',        val: (r) => r.growth_rate },

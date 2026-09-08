@@ -1,0 +1,79 @@
+/* Light Blue & Grayish White Theme */
+:root {
+  --bg-primary: #f0f4ff;
+  --bg-secondary: #e8f0fe;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --accent-blue: #e0f7fa;
+  --accent-blue-hover: #b5e0ff;
+  --border-color: #cbd5e1;
+  --card-bg: #ffffff;
+  --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
+}
+
+.btn-primary {
+  background-color: var(--accent-blue);
+  color: #0f172a;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-blue-hover);
+}
+
+.btn-enter {
+  background-color: var(--accent-blue);
+  color: #0f172a;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-enter:hover {
+  background-color: var(--accent-blue-hover);
+}
+
+/* Entrance animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(224, 247, 250, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(224, 247, 250, 0.6); }
+}
+
+.animate-enter {
+  animation: fadeUp 0.6s ease forwards;
+}
+
+.light-blue-overlay {
+  background: linear-gradient(135deg, #e0f7fa 0%, #b5e0ff 50%, #d1fae5 100%);
+  backdrop-filter: blur(4px);
+}

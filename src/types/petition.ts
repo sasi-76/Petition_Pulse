@@ -12,5 +12,6 @@ export interface Petition {
   creator_name?: string;
   source_url?: string | null;
   department?: string | null;
+  why_it_matters?: string[];
   closing_date?: string | null;
 }

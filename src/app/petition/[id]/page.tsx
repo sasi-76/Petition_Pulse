@@ -9,11 +9,15 @@ import { Petition } from '@/types/petition';
 import { getTopicImage, getPetitionDetails } from '@/lib/petitionUtils';
 import { signInWithGoogle } from '@/lib/authUtils';
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Google Sign-In required to verify signature.';
+}
+
 export default function PetitionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const petitionId = parseInt(resolvedParams.id, 10);
 
-  const [petition, setPetition] = useState<any>(null);
+  const [petition, setPetition] = useState<Petition | null>(null);
   const [loading, setLoading] = useState(true);
   const [hasSigned, setHasSigned] = useState(false);
   const [signatureCount, setSignatureCount] = useState(0);
@@ -31,13 +35,7 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
         .eq('id', petitionId)
         .single();
 
-      let rawPetition: Petition & {
-        description?: string;
-        source_url?: string;
-        creator_name?: string;
-        department?: string;
-        closing_date?: string;
-      };
+      let rawPetition: Petition;
 
       // Fetch latest signature snapshot for this petition
       const { data: latestSnap } = await supabase
@@ -57,7 +55,7 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
           image_url: null,
           latest_signatures: realLatestSignatures,
           growth_rate: 24,
-        } as any;
+        };
       } else {
         rawPetition = {
           id: data.id,
@@ -70,7 +68,7 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
           creator_name: data.creator_name,
           department: data.department,
           closing_date: data.closing_date,
-        } as any;
+        };
       }
 
       // Fill in any missing details with computed/generated values
@@ -119,8 +117,8 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
       showToast('Please sign in with Google to back this petition.');
       try {
         await signInWithGoogle();
-      } catch (err: any) {
-        showToast('Google Sign-In required to verify signature.');
+      } catch (err: unknown) {
+        showToast(errorMessage(err));
       }
       return;
     }
@@ -258,7 +256,7 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
 
             {/* Hero Image */}
             <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
-              <Image src={petition.image_url} alt={petition.title} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" priority />
+              <Image src={petition.image_url || getTopicImage(petition.title, petition.id)} alt={petition.title} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" priority />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
               <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
@@ -303,7 +301,7 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
               </p>
 
               {/* Key Demands (generated or from petition) */}
-              {petition.why_it_matters?.length > 0 && (
+              {petition.why_it_matters && petition.why_it_matters.length > 0 && (
                 <div className="border-t border-slate-100 pt-5 space-y-3">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">Key Demands</h3>
                   <ul className="space-y-2.5">

@@ -3,7 +3,7 @@ export function getLikedPetitionIds(userId: string | undefined | null): number[]
   try {
     const raw = localStorage.getItem(`petitionpulse_likes_${userId}`);
     return raw ? JSON.parse(raw) : [];
-  } catch (err) {
+  } catch {
     return [];
   }
 }
@@ -22,7 +22,7 @@ export function toggleLikePetition(userId: string | undefined | null, petitionId
     }
     localStorage.setItem(key, JSON.stringify(updated));
     return !exists;
-  } catch (err) {
+  } catch {
     return false;
   }
 }

@@ -99,7 +99,7 @@ void main() {
     const uTime = gl.getUniformLocation(prog, "u_time");
     const uRes = gl.getUniformLocation(prog, "u_resolution");
 
-    let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+    const mouse = { x: canvas.width / 2, y: canvas.height / 2 };
     const handleMouseMove = (event: MouseEvent) => {
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
