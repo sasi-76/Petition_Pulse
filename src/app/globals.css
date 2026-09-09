@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
 @import "tailwindcss";
 
 /*
@@ -60,6 +59,24 @@
   --color-surface-container: #334155;
   --color-surface-container-lowest: #0f172a;
   --color-outline-variant: #475569;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Fluid transition helper classes */
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.transition-lift {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
+}
+.transition-lift:hover {
+  transform: translateY(-4px);
 }
 
 /*

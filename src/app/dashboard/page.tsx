@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import Image from 'next/image';
+import Link from 'next/link';
 import PetitionTile from '@/components/PetitionTile';
 import ShaderCanvas from '@/components/ShaderCanvas';
 import { supabase } from '@/lib/supabase';
@@ -304,31 +305,61 @@ export default function Home() {
         />
       </div>
 
-      {/* Desktop Top Nav Bar */}
-      <header className="hidden md:flex w-full z-50 bg-white/95 backdrop-blur-md shadow-sm sticky top-0 border-b border-outline-variant/30">
-        <div className="max-w-7xl mx-auto w-full px-8 h-16 flex justify-between items-center">
-          <div className="flex items-center gap-3 py-3">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary font-black text-xl shadow-sm">
+      {/* Top Nav Bar */}
+      <header className="w-full z-50 bg-slate-900/95 backdrop-blur-md shadow-md sticky top-0 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 h-16 flex justify-between items-center">
+          <Link href="/" className="flex items-center gap-3 py-3 group">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-400 to-cyan-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-sm group-hover:scale-105 transition-transform">
               P
             </div>
-            <span className="text-xl font-extrabold text-primary tracking-tight">
+            <span className="text-xl font-extrabold bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent tracking-tight">
               PetitionPulse
             </span>
-          </div>
+          </Link>
 
-          <nav className="flex gap-6">
-            <a href="#" className="text-primary border-b-2 border-primary pb-1 text-sm font-semibold transition-transform hover:text-primary scale-95 active:scale-90">
+          <nav className="hidden md:flex items-center gap-2">
+            <button
+              onClick={() => {
+                setActiveTab('all');
+                document.getElementById('petition-feed')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === 'all'
+                  ? 'text-sky-400 bg-sky-400/10 font-bold border-b-2 border-sky-400'
+                  : 'text-slate-200 hover:text-white hover:bg-slate-800/80'
+              }`}
+            >
               Explore
-            </a>
-            <a href="#" className="text-on-surface-variant text-sm font-semibold hover:text-primary transition-colors duration-200 scale-95 active:scale-90">
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('trending');
+                document.getElementById('petition-feed')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === 'trending'
+                  ? 'text-sky-400 bg-sky-400/10 font-bold border-b-2 border-sky-400'
+                  : 'text-slate-200 hover:text-white hover:bg-slate-800/80'
+              }`}
+            >
               Trending
-            </a>
-            <a href="#" className="text-on-surface-variant text-sm font-semibold hover:text-primary transition-colors duration-200 scale-95 active:scale-90">
+            </button>
+            <button
+              onClick={() => {
+                document.getElementById('category-pills')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-all cursor-pointer"
+            >
               Categories
-            </a>
-            <a href="#" className="text-on-surface-variant text-sm font-semibold hover:text-primary transition-colors duration-200 scale-95 active:scale-90">
+            </button>
+            <button
+              onClick={() => {
+                document.getElementById('impact-hero')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-all cursor-pointer"
+            >
               Impact
-            </a>
+            </button>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -338,17 +369,18 @@ export default function Home() {
                   <div className="relative">
                     <button
                       onClick={() => setMenuOpen(!menuOpen)}
-                      className="flex items-center gap-2.5 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/90 px-3 py-1.5 rounded-full shadow-xs transition-all cursor-pointer"
+                      className="flex items-center gap-2.5 bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/80 px-3 py-1.5 rounded-full shadow-xs transition-all cursor-pointer text-slate-200"
                     >
                       <UserAvatar user={user} />
-                      <span className="text-xs font-bold text-slate-800 max-w-[120px] truncate">
+                      <span className="text-xs font-bold text-slate-200 max-w-[120px] truncate">
                         {user.user_metadata?.full_name || user.email?.split('@')[0]}
                       </span>
                       <span
-                        className="material-symbols-outlined text-[18px] text-slate-500 transition-transform duration-200"
+                        aria-hidden="true"
+                        className="text-[18px] text-slate-400 transition-transform duration-200"
                         style={{ transform: menuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
                       >
-                        expand_more
+                        ▾
                       </span>
                     </button>
 
@@ -367,12 +399,12 @@ export default function Home() {
                           animate={{ opacity: 1, scale: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.95, y: -10 }}
                           transition={{ duration: 0.15 }}
-                          className="absolute right-0 mt-2 w-56 bg-white/98 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/90 p-2 z-50">
-                          <div className="px-3 py-2.5 border-b border-slate-100 mb-1">
-                            <p className="text-xs font-black text-slate-900 truncate">
+                          className="absolute right-0 mt-2 w-56 bg-slate-900/98 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-700/80 p-2 z-50 text-slate-200">
+                          <div className="px-3 py-2.5 border-b border-slate-800 mb-1">
+                            <p className="text-xs font-black text-white truncate">
                               {user.user_metadata?.full_name || 'Signed in user'}
                             </p>
-                            <p className="text-[11px] text-slate-500 font-medium truncate">
+                            <p className="text-[11px] text-slate-400 font-medium truncate">
                               {user.email}
                             </p>
                           </div>
@@ -381,13 +413,14 @@ export default function Home() {
                             onClick={() => {
                               setActiveTab('liked');
                               setMenuOpen(false);
+                              document.getElementById('petition-feed')?.scrollIntoView({ behavior: 'smooth' });
                             }}
                             whileHover={{ x: 2 }}
                             whileTap={{ scale: 0.98 }}
                             className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
                               activeTab === 'liked'
                                 ? 'bg-rose-500 text-white'
-                                : 'text-slate-700 hover:text-rose-600 hover:bg-rose-50'
+                                : 'text-slate-300 hover:text-rose-400 hover:bg-slate-800/80'
                             }`}
                           >
                             <div className="flex items-center gap-2">
@@ -397,7 +430,7 @@ export default function Home() {
                               <span>Liked Petitions</span>
                             </div>
                             <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${
-                              activeTab === 'liked' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-600'
+                              activeTab === 'liked' ? 'bg-white/20 text-white' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                             }`}>
                               {likedIds.length}
                             </span>
@@ -411,9 +444,9 @@ export default function Home() {
                             }}
                             whileHover={{ x: 2 }}
                             whileTap={{ scale: 0.98 }}
-                            className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer mt-0.5"
+                            className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors cursor-pointer mt-0.5"
                           >
-                            <span className="material-symbols-outlined text-[18px]">logout</span>
+                            <span aria-hidden="true" className="text-[18px]">↪</span>
                             <span>Sign Out</span>
                           </motion.button>
                         </motion.div>
@@ -431,7 +464,7 @@ export default function Home() {
                     }}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer hover:border-slate-400"
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer hover:border-slate-600"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24">
                       <path
@@ -451,25 +484,26 @@ export default function Home() {
                         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                       />
                     </svg>
-                    <span>Sign in with Google</span>
+                    <span className="hidden sm:inline">Sign in with Google</span>
+                    <span className="sm:hidden">Sign in</span>
                   </motion.button>
                 )}
 
                 <button
                   onClick={handleSync}
                   disabled={syncing}
-                  className={`bg-primary text-on-primary text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-primary-container transition-all cursor-pointer ${
+                  className={`bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg flex items-center gap-2 shadow-lg shadow-sky-500/20 transition-all cursor-pointer ${
                     syncing ? 'opacity-80 cursor-not-allowed' : ''
                   }`}
                 >
                   {syncing ? (
                     <>
-                      <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
-                      <span>Importing...</span>
+                      <span aria-hidden="true" className="animate-spin text-[18px]">↻</span>
+                      <span className="hidden sm:inline">Importing...</span>
                     </>
                   ) : (
                     <>
-                      <span className="material-symbols-outlined text-[18px]">download</span>
+                      <span aria-hidden="true" className="text-[18px]">↓</span>
                       <span>Import</span>
                     </>
                   )}
@@ -482,10 +516,11 @@ export default function Home() {
 
       {/* Hero Section */}
       <motion.section
+        id="impact-hero"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative w-full min-h-[380px] overflow-hidden flex items-center justify-center pt-8 md:pt-0"
+        className="relative w-full min-h-[380px] overflow-hidden flex items-center justify-center pt-8 md:pt-0 scroll-mt-20"
       >
         <ShaderCanvas />
 
@@ -500,47 +535,59 @@ export default function Home() {
               <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                 Drive the Pulse of Change
               </h1>
-              <p className="text-sm md:text-base text-on-surface-variant max-w-2xl leading-relaxed opacity-90 font-medium">
+              <p className="text-sm md:text-base text-slate-300 max-w-2xl leading-relaxed font-medium">
                 Monitor real-time civic engagement, sign critical petitions, and amplify movements that matter.
               </p>
             </div>
 
             <div className="flex flex-wrap md:flex-nowrap gap-4 w-full md:w-auto">
-              <div className="bg-surface-container-lowest p-4 rounded-lg flex-1 md:w-40 border border-outline-variant/20 shadow-sm flex flex-col items-center justify-center">
-                <span className="text-[11px] font-semibold text-on-surface-variant mb-1 uppercase tracking-wide">
+              <motion.div
+                whileHover={{ y: -4, scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                className="bg-surface-container-lowest p-4 rounded-xl flex-1 md:w-40 border border-outline-variant/30 shadow-md flex flex-col items-center justify-center transition-colors hover:border-sky-500/40"
+              >
+                <span className="text-[11px] font-semibold text-slate-300 mb-1 uppercase tracking-wide">
                   Total Petitions
                 </span>
-                <span className="text-2xl font-bold text-primary">
+                <span className="text-2xl font-black text-sky-400">
                   {petitions.length}
                 </span>
-              </div>
+              </motion.div>
 
-              <div className="bg-surface-container-lowest p-4 rounded-lg flex-1 md:w-40 border border-outline-variant/20 shadow-sm flex flex-col items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-primary/5" />
-                <span className="text-[11px] font-semibold text-on-surface-variant mb-1 uppercase tracking-wide relative z-10">
+              <motion.div
+                whileHover={{ y: -4, scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                className="bg-surface-container-lowest p-4 rounded-xl flex-1 md:w-40 border border-outline-variant/30 shadow-md flex flex-col items-center justify-center relative overflow-hidden transition-colors hover:border-sky-500/40"
+              >
+                <div className="absolute inset-0 bg-sky-400/5" />
+                <span className="text-[11px] font-semibold text-slate-300 mb-1 uppercase tracking-wide relative z-10">
                   Signatures
                 </span>
-                <span className="text-2xl font-bold text-primary relative z-10">
+                <span className="text-2xl font-black text-sky-400 relative z-10">
                   {(totalSignatures / 1000).toFixed(0)}K
                 </span>
-              </div>
+              </motion.div>
 
-              <div className="bg-surface-container-lowest p-4 rounded-lg flex-1 md:w-40 border border-outline-variant/20 shadow-sm flex flex-col items-center justify-center">
-                <span className="text-[11px] font-semibold text-on-surface-variant mb-1 uppercase tracking-wide">
+              <motion.div
+                whileHover={{ y: -4, scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                className="bg-surface-container-lowest p-4 rounded-xl flex-1 md:w-40 border border-outline-variant/30 shadow-md flex flex-col items-center justify-center transition-colors hover:border-cyan-500/40"
+              >
+                <span className="text-[11px] font-semibold text-slate-300 mb-1 uppercase tracking-wide">
                   Avg. Growth
                 </span>
-                <div className="flex items-center gap-1 text-secondary">
-                  <span className="material-symbols-outlined text-[16px] filled-icon">trending_up</span>
-                  <span className="text-2xl font-bold">+{avgGrowth}%</span>
+                <div className="flex items-center gap-1 text-cyan-400">
+                  <span aria-hidden="true" className="text-[16px]">↗</span>
+                  <span className="text-2xl font-black">+{avgGrowth}%</span>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </motion.div>
         </div>
       </motion.section>
 
       {/* Main Content Area */}
-      <main className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6 flex-1 z-10">
+      <main id="petition-feed" className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6 flex-1 z-10 scroll-mt-20">
         {/* Sticky Toolbar */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -550,34 +597,40 @@ export default function Home() {
         >
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             {/* Tabs */}
-            <div className="flex bg-surface-container p-1 rounded-lg w-full md:w-auto">
+            <div className="flex bg-slate-900/90 p-1 rounded-xl border border-slate-800 w-full md:w-auto relative">
               {[
                 { key: 'all', label: 'All' },
                 { key: 'trending', label: 'Trending' },
                 { key: 'top', label: 'Top Signed' },
                 { key: 'liked', label: `Liked (${likedIds.length})` },
-              ].map((tab) => (
-                <motion.button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key as TabKey)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className={`flex-1 md:flex-none px-4 py-2 rounded text-xs font-semibold transition-all cursor-pointer ${
-                    activeTab === tab.key
-                      ? 'bg-surface text-primary shadow-sm'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  {tab.label}
-                </motion.button>
-              ))}
+              ].map((tab) => {
+                const isActive = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    onClick={() => setActiveTab(tab.key as TabKey)}
+                    className={`relative flex-1 md:flex-none px-4 py-2 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer z-10 ${
+                      isActive
+                        ? 'text-sky-300 font-bold'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeTabPill"
+                        className="absolute inset-0 bg-slate-800 border border-slate-700/80 rounded-lg shadow-sm -z-10"
+                        transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
+                      />
+                    )}
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Search Input */}
             <div className="relative w-full md:w-64">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">
-                search
-              </span>
+              <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[16px]">⌕</span>
               <input
                 type="text"
                 placeholder="Search petitions..."
@@ -589,25 +642,32 @@ export default function Home() {
           </div>
 
           {/* Category Pills */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+          <div id="category-pills" className="flex gap-2 overflow-x-auto no-scrollbar pb-2 scroll-mt-36">
             {categories.map((cat, idx) => {
               const isSelected = selectedCategory === cat;
               return (
                 <motion.button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  whileHover={{ scale: 1.05, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: idx * 0.05 }}
-                  className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  transition={{ duration: 0.3, delay: idx * 0.03 }}
+                  className={`relative shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer z-10 ${
                     isSelected
-                      ? 'bg-primary text-on-primary hover:bg-primary/90'
-                      : 'bg-surface-container text-primary hover:bg-primary hover:text-on-primary border border-transparent'
+                      ? 'text-slate-950 font-bold'
+                      : 'bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-700/80 border border-slate-700/60'
                   }`}
                 >
-                  {cat}
+                  {isSelected && (
+                    <motion.div
+                      layoutId="activeCategoryPill"
+                      className="absolute inset-0 bg-gradient-to-r from-sky-400 to-cyan-400 rounded-full shadow-md shadow-sky-500/20 -z-10"
+                      transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
                 </motion.button>
               );
             })}
@@ -666,9 +726,9 @@ export default function Home() {
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.4 }}
-                  className="material-symbols-outlined text-4xl text-outline mb-2 block"
+                  className="text-4xl text-outline mb-2 block"
                 >
-                  find_in_page
+                  ⌕
                 </motion.span>
                 <h3 className="text-base font-bold text-on-surface">No petitions found</h3>
                 <p className="text-xs text-on-surface-variant mt-1 mb-4">
@@ -688,20 +748,32 @@ export default function Home() {
           </motion.div>
         ) : (
           <motion.section
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4 }}
+            layout
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
-            {filteredPetitions.map((p, idx) => (
-              <PetitionTile
-                key={p.id}
-                petition={p}
-                staggerIndex={(idx % 4) + 1}
-                isLiked={likedIds.includes(p.id)}
-                onToggleLike={handleToggleLike}
-              />
-            ))}
+            <AnimatePresence mode="popLayout">
+              {filteredPetitions.map((p, idx) => (
+                <motion.div
+                  key={p.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.94, y: 15 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.92, y: 10 }}
+                  transition={{
+                    duration: 0.28,
+                    ease: "easeOut",
+                    layout: { duration: 0.32, ease: "easeOut" }
+                  }}
+                >
+                  <PetitionTile
+                    petition={p}
+                    staggerIndex={(idx % 4) + 1}
+                    isLiked={likedIds.includes(p.id)}
+                    onToggleLike={handleToggleLike}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </motion.section>
         )}
       </main>
@@ -714,19 +786,19 @@ export default function Home() {
         className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface/95 backdrop-blur-md border-t border-outline-variant shadow-[0px_-4px_20px_rgba(46,91,255,0.08)] md:hidden rounded-t-xl"
       >
         <a className="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 scale-95 transition-all duration-200" href="#">
-          <span className="material-symbols-outlined filled-icon text-[24px]">explore</span>
+          <span aria-hidden="true" className="text-[20px]">◉</span>
           <span className="text-[10px] font-semibold mt-0.5">Explore</span>
         </a>
         <a className="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-variant rounded-full transition-all duration-200" href="#">
-          <span className="material-symbols-outlined text-[24px]">home</span>
+          <span aria-hidden="true" className="text-[20px]">⌂</span>
           <span className="text-[10px] font-medium mt-0.5">Home</span>
         </a>
         <a className="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-variant rounded-full transition-all duration-200" href="#">
-          <span className="material-symbols-outlined text-[24px]">notifications</span>
+          <span aria-hidden="true" className="text-[20px]">♢</span>
           <span className="text-[10px] font-medium mt-0.5">Alerts</span>
         </a>
         <a className="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-variant rounded-full transition-all duration-200" href="#">
-          <span className="material-symbols-outlined text-[24px]">person</span>
+          <span aria-hidden="true" className="text-[20px]">◌</span>
           <span className="text-[10px] font-medium mt-0.5">Profile</span>
         </a>
       </motion.nav>
@@ -743,9 +815,9 @@ export default function Home() {
           <motion.span
             animate={{ scale: [1, 1.2, 1] }}
             transition={{ duration: 0.5 }}
-            className="material-symbols-outlined text-emerald-400 text-[20px]"
+            className="text-emerald-400 text-[20px]"
           >
-            check_circle
+            ✓
           </motion.span>
           <span className="text-xs font-extrabold text-white tracking-wide">{toastMessage}</span>
         </motion.div>

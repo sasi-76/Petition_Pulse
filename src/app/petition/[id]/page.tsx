@@ -475,7 +475,7 @@ export default function PetitionDetailPage({ params }: { params: Promise<{ id: s
       {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white border border-slate-700/80 shadow-2xl px-5 py-3 rounded-2xl flex items-center gap-3 z-[9999] backdrop-blur-md transition-all">
-          <span className="material-symbols-outlined text-emerald-400 text-[20px]">check_circle</span>
+          <span aria-hidden="true" className="text-emerald-400 text-[20px]">✓</span>
           <span className="text-xs font-extrabold text-white tracking-wide">{toastMsg}</span>
         </div>
       )}
